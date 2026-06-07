@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biology Quiz</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.question {
+    margin-bottom: 25px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.question h3 {
+    margin-top: 0;
+}
+
+#user-info {
+    margin-bottom: 25px;
+    padding: 10px;
+    background: #f4f4f4;
+    border-radius: 8px;
+}
+
+button {
+    padding: 10px 20px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>Biology Quiz</h1>
+
+<div id="user-info"></div>
+
+<form id="quiz-form"></form>
+
+<button id="save-btn">Save Answers</button>
+
+<script>
+const questions = [
+{
+    text: "What is the powerhouse of the cell?",
+    options: ["Nucleus", "Mitochondria", "Ribosome", "Golgi Apparatus"]
+},
+{
+    text: "DNA stands for?",
+    options: [
+        "Deoxyribonucleic Acid",
+        "Dynamic Nuclear Acid",
+        "Double Nucleic Acid",
+        "Digital Nucleic Acid"
+    ]
+},
+{
+    text: "What carries oxygen in the blood?",
+    options: ["White Blood Cells", "Platelets", "Hemoglobin", "Plasma"]
+},
+{
+    text: "Which organ pumps blood?",
+    options: ["Lung", "Heart", "Kidney", "Liver"]
+},
+{
+    text: "Plants make food through?",
+    options: ["Respiration", "Photosynthesis", "Digestion", "Fermentation"]
+},
+{
+    text: "Humans have how many chromosomes?",
+    options: ["23", "46", "92", "44"]
+},
+{
+    text: "Which molecule stores genetic information?",
+    options: ["Protein", "RNA", "DNA", "ATP"]
+},
+{
+    text: "What is the largest organ in the human body?",
+    options: ["Liver", "Skin", "Brain", "Heart"]
+},
+{
+    text: "What blood type is considered the universal donor?",
+    options: ["A", "B", "AB", "O Negative"]
+},
+{
+    text: "What gas do plants absorb?",
+    options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"]
+}
+];
+
+function getOrCreateUUID() {
+    let uuid = localStorage.getItem("user_uuid");
+
+    if (!uuid) {
+        uuid = crypto.randomUUID();
+        localStorage.setItem("user_uuid", uuid);
+    }
+
+    return uuid;
+}
+
+const userUUID = getOrCreateUUID();
+
+document.getElementById("user-info").innerHTML =
+    `<strong>User ID:</strong> ${userUUID}`;
+
+const form = document.getElementById("quiz-form");
+
+questions.forEach((q, index) => {
+    const div = document.createElement("div");
+    div.className = "question";
+
+    let html = `<h3>${index + 1}. ${q.text}</h3>`;
+
+    q.options.forEach((option, optIndex) => {
+        html += `
+        <label>
+            <input
+                type="radio"
+                name="q${index}"
+                value="${optIndex}">
+            ${option}
+        </label><br>`;
+    });
+
+    div.innerHTML = html;
+    form.appendChild(div);
+});
+
+function loadAnswers() {
+    const saved = JSON.parse(
+        localStorage.getItem("quiz_answers") || "{}"
+    );
+
+    Object.entries(saved).forEach(([questionName, answer]) => {
+        const radio = document.querySelector(
+            `input[name="${questionName}"][value="${answer}"]`
+        );
+
+        if (radio) {
+            radio.checked = true;
+        }
+    });
+}
+
+function saveAnswers() {
+    const answers = {};
+
+    questions.forEach((_, index) => {
+        const selected = document.querySelector(
+            `input[name="q${index}"]:checked`
+        );
+
+        if (selected) {
+            answers[`q${index}`] = selected.value;
+        }
+    });
+
+    localStorage.setItem(
+        "quiz_answers",
+        JSON.stringify(answers)
+    );
+
+    alert("Answers saved!");
+}
+
+document
+    .getElementById("save-btn")
+    .addEventListener("click", saveAnswers);
+
+loadAnswers();
+</script>
+
+</body>
+</html>
